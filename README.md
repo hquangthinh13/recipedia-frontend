@@ -1,15 +1,15 @@
-![Decoration](./src/assets/images/Recipedia_Pattern.svg)
+![Decoration](./src/assets/images/recipedia-pattern.svg)
 
 # Recipedia Frontend
 
 The modern user interface for Recipedia, built with the latest web technologies to ensure a smooth, accessible, and beautiful user experience.
 
-![Logo](./src/assets/images/Recipedia-logo-square.svg)
+![Logo](./src/assets/images/recipedia-logo.svg)
 
 ## Key Features
 
 - **Modern UI/UX:** Built with Shadcn UI (Radix Primitives) and Tailwind CSS v4 for a polished look.
-- **Data Visualization:** Interactive charts using Recharts and powerful data tables via TanStack Table.
+- **Data Visualization:** Interactive charts using Recharts and recipe ingredient tables.
 - **Utilities:** Export recipes to PDF or Image.
 - **Robust Forms:** Type-safe form handling with React Hook Form and Zod validation.
 - **Responsive:** Fully optimized for mobile, tablet, and desktop devices.
@@ -79,8 +79,12 @@ npm install
 ## Environment Variables
 
 ```env
-VITE_API_URL=YOUR_BACKEND_API_URL
+VITE_API_URL=http://localhost:5001
 ```
+
+Set `VITE_API_URL` to the backend origin. Local development defaults to
+`http://localhost:5001` when the variable is unset. Start the backend before
+loading the frontend, and restart Vite after changing the variable.
 
 ## Run Project
 
@@ -94,7 +98,7 @@ npm run dev
 
 ```bash
 npm run build
-npm start
+npm run preview
 ```
 
 ## Available Scripts
@@ -103,9 +107,29 @@ npm start
 - `npm run build`: Builds the app for production to the `dist` folder.
 - `npm run preview`: Locally preview the production build.
 - `npm run lint`: Runs ESLint to check for code quality.
+- `npm test`: Runs recipe and session contract tests against a loopback HTTP fixture.
+
+## Source layout
+
+| Directory | What belongs there |
+| --- | --- |
+| `src/app/` | Root composition, the router, and global provider registration. `src/main.jsx` mounts the application and imports the global stylesheet. |
+| `src/pages/` | Route entry points named `*-page.jsx`. Group routes by domain and compose feature components here. The home route combines multiple domains and sits at the root. |
+| `src/components/layouts/` | Application shell, navigation, and shared page layouts. Layouts can compose feature UI and use session state. |
+| `src/components/common/` | Domain-independent application components such as the loading screen and scroll-to-top button. |
+| `src/components/ui/` | shadcn primitives and generic design-system components. Keep imports within the shared layer. |
+| `src/features/<domain>/` | Domain implementations. Use `api/` for requests, `components/` for UI, `constants/` for static data, `hooks/` for hooks, `providers/` for context providers, `schemas/` for validation, `stores/` for client state, and `utils/` for transformations. Create directories as needed. |
+| `src/lib/` | Shared infrastructure and generic utilities, including the Axios client, date formatter, and shadcn `cn()` helper. |
+| `src/assets/` and `src/styles/` | Media assets and global styles. The playlist lives in the music feature and imports its media from `assets/`. |
+
+Use kebab-case for source paths, PascalCase for React components, and camelCase for functions. Use `use-*.js` for hooks, `*-provider.jsx` for providers, and `*-schema.js` for schemas. Keep the existing TSX shadcn primitives and `@/components/ui` and `@/lib/utils` aliases. The `@/hooks` alias points to domain-independent hooks.
+
+App composition can use pages, layouts, features, and shared modules. Pages and layouts compose features. Features can use shared modules and direct, intentional feature interfaces such as `useAuth`. Keep app and route imports out of features. Keep domain dependencies out of shared components and libraries. The recipe detail route supplies its timer navbar so the recipe view can display it after data loads without importing the layout.
+
+ESLint checks JavaScript and JSX. Vite builds the JavaScript routes and TypeScript UI primitives. The project currently has no standalone type-check script.
 
 ## Deployment
 
 ![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
 
-![Decoration](./src/assets/images/Recipedia_Pattern.svg)
+![Decoration](./src/assets/images/recipedia-pattern.svg)
