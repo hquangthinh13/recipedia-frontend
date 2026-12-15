@@ -1,12 +1,11 @@
 import axios from 'axios';
 import { toast } from 'sonner';
 
-const BASE_URL =
-  import.meta.env.MODE === 'development'
-    ? 'http://localhost:5001/api'
-    : `${import.meta.env.VITE_API_URL}/api`;
+const backendUrl = import.meta.env.VITE_API_URL?.trim() ||
+  (import.meta.env.DEV ? 'http://localhost:5001' : '');
+const BASE_URL = `${backendUrl.replace(/\/+$/, '')}/api`;
 
-// console.log('API base URL:', BASE_URL);
+export const sessionEvents = new EventTarget();
 
 const api = axios.create({
   baseURL: BASE_URL,
@@ -48,8 +47,11 @@ api.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    if (status === 401 || status === 403) {
+    const currentToken = localStorage.getItem('token');
+    if ((status === 401 || status === 403) && currentToken &&
+        error.config?.headers?.Authorization === 'Bearer ' + currentToken) {
       localStorage.removeItem('token');
+      sessionEvents.dispatchEvent(new Event('expired'));
       toast.error('Session expired. Please log in again');
     }
 
